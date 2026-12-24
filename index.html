@@ -1,0 +1,1261 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>深圳工资价位 2025 · 一份报告里的五档刻度</title>
+<meta name="description" content="基于《深圳市2025年人力资源市场工资价位及行业人工成本信息》PDF整理的数据可视化：行业、技术岗位、学历工龄、企业人工成本与调研口径。">
+<script>document.documentElement.classList.add('js');</script>
+<style>
+:root{
+  --paper:#f3eee4;
+  --paper-2:#e8e1d3;
+  --card:#fbf8f1;
+  --ink:#171513;
+  --ink-soft:#2c2824;
+  --muted:#6e675b;
+  --line:rgba(23,21,19,.16);
+  --line-soft:rgba(23,21,19,.09);
+  --red:#cf462f;
+  --red-deep:#a93220;
+  --teal:#1d6b63;
+  --gold:#b58a3c;
+  --serif:"Songti SC","STSong","Noto Serif SC","Source Han Serif SC","SimSun",serif;
+  --sans:"PingFang SC","Microsoft YaHei","Noto Sans SC","Hiragino Sans GB",sans-serif;
+  --mono:"SFMono-Regular","Consolas","Liberation Mono","Courier New",monospace;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;
+  color:var(--ink);
+  font-family:var(--sans);
+  background-color:var(--paper);
+  background-image:
+    radial-gradient(circle at 12% 6%, rgba(207,70,47,.055), transparent 38%),
+    radial-gradient(circle at 88% 22%, rgba(29,107,99,.075), transparent 42%),
+    repeating-linear-gradient(0deg, rgba(23,21,19,.012) 0, rgba(23,21,19,.012) 1px, transparent 1px, transparent 4px);
+  -webkit-font-smoothing:antialiased;
+  text-rendering:optimizeLegibility;
+}
+a{color:inherit;text-decoration:none}
+button{font:inherit}
+::selection{background:var(--red);color:#fff}
+.wrap{width:100%;max-width:1220px;margin:0 auto;padding:0 28px}
+.hero{
+  position:relative;
+  overflow:hidden;
+  color:var(--paper);
+  background:var(--ink);
+  padding-bottom:0;
+}
+.hero::before{
+  content:"";
+  position:absolute;
+  inset:0;
+  background:
+    radial-gradient(ellipse at 78% 30%, rgba(207,70,47,.25), transparent 38%),
+    radial-gradient(ellipse at 15% 85%, rgba(181,138,60,.13), transparent 45%),
+    linear-gradient(120deg, transparent 30%, rgba(255,255,255,.025));
+  pointer-events:none;
+}
+.hero::after{
+  content:"";
+  position:absolute;
+  inset:0;
+  opacity:.22;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.35'/%3E%3C/svg%3E");
+  pointer-events:none;
+  mix-blend-mode:soft-light;
+}
+.hero .wrap{position:relative;z-index:2}
+.nav{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:24px;
+  padding:26px 0;
+  border-bottom:1px solid rgba(255,255,255,.15);
+}
+.brand{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  font-size:13px;
+  letter-spacing:.08em;
+  font-weight:600;
+  white-space:nowrap;
+}
+.brand-mark{
+  width:9px;height:9px;display:inline-block;
+  background:var(--red);
+  transform:rotate(45deg);
+}
+.brand i{font-style:normal;color:var(--gold);font-family:var(--mono);font-size:11px}
+.nav-links{display:flex;align-items:center;gap:26px;font-size:12px;color:rgba(243,238,228,.62)}
+.nav-links a{position:relative;padding:4px 0;transition:color .2s}
+.nav-links a:hover{color:#fff}
+.nav-links a::after{
+  content:"";position:absolute;left:0;right:100%;bottom:0;height:1px;background:var(--red);transition:right .25s;
+}
+.nav-links a:hover::after{right:0}
+.hero-grid{
+  display:grid;
+  grid-template-columns:1.25fr .83fr;
+  gap:82px;
+  align-items:end;
+  padding:86px 0 68px;
+}
+.kicker{
+  display:flex;align-items:center;gap:14px;flex-wrap:wrap;
+  margin:0 0 28px;
+  color:var(--gold);
+  font-size:11px;letter-spacing:.13em;text-transform:uppercase;
+}
+.kicker span{
+  border:1px solid rgba(181,138,60,.55);
+  padding:5px 9px;
+  font-family:var(--mono);
+  letter-spacing:.06em;
+}
+h1{
+  margin:0;
+  font-family:var(--serif);
+  font-weight:600;
+  font-size:clamp(64px,9.4vw,124px);
+  line-height:.9;
+  letter-spacing:-.055em;
+}
+h1 span{display:inline-block;color:var(--red);font-style:italic;letter-spacing:-.07em}
+.hero-lede{
+  max-width:620px;
+  margin:34px 0 0;
+  color:rgba(243,238,228,.7);
+  font-size:16px;
+  line-height:1.95;
+}
+.hero-lede strong{color:var(--paper);font-weight:600}
+.hero-actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:34px}
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  min-height:42px;padding:0 18px;
+  border:1px solid rgba(255,255,255,.28);
+  color:var(--paper);
+  font-size:13px;letter-spacing:.03em;
+  transition:transform .2s,background .2s,border-color .2s;
+}
+.btn:hover{transform:translateY(-2px)}
+.btn.primary{background:var(--red);border-color:var(--red);color:#fff}
+.btn.primary:hover{background:var(--red-deep)}
+.btn.ghost:hover{border-color:rgba(255,255,255,.6);background:rgba(255,255,255,.05)}
+.hero-ladder{
+  border-left:1px solid rgba(255,255,255,.17);
+  padding-left:34px;
+  padding-bottom:6px;
+}
+.ladder-cap{font-size:11px;letter-spacing:.11em;color:rgba(243,238,228,.48);margin-bottom:22px}
+.ladder-row{
+  display:grid;
+  grid-template-columns:40px 46px 1fr 62px;
+  gap:10px;
+  align-items:center;
+  margin:14px 0;
+  font-size:11px;
+}
+.ladder-pct{font-family:var(--mono);color:rgba(243,238,228,.55)}
+.ladder-name{color:rgba(243,238,228,.38);font-size:10px}
+.ladder-bar{position:relative;height:7px;background:rgba(255,255,255,.08);overflow:hidden}
+.ladder-bar i{display:block;height:100%;width:var(--w);background:rgba(243,238,228,.5);animation:grow .9s cubic-bezier(.2,.75,.2,1) both}
+.ladder-row b{font-family:var(--mono);font-weight:500;text-align:right;font-size:14px;color:var(--paper)}
+.ladder-row.highlight .ladder-bar i{background:var(--red)}
+.ladder-row.highlight .ladder-name{color:var(--paper)}
+.ladder-row.highlight b{color:var(--red)}
+.ladder-note{font-size:10px;color:rgba(243,238,228,.32);margin-top:22px;letter-spacing:.05em}
+.hero-meta{
+  position:relative;z-index:2;
+  display:grid;grid-template-columns:repeat(4,1fr);gap:16px;
+  border-top:1px solid rgba(255,255,255,.15);
+  padding:24px 0 34px;
+}
+.hero-meta b{display:block;font-family:var(--serif);font-size:27px;font-weight:500;line-height:1;margin-bottom:7px}
+.hero-meta span{font-size:10px;letter-spacing:.06em;color:rgba(243,238,228,.42)}
+.hero-watermark{
+  position:absolute;right:-26px;bottom:-106px;z-index:1;
+  font-family:var(--serif);font-weight:600;font-size:clamp(190px,35vw,520px);
+  line-height:1;letter-spacing:-.09em;color:rgba(255,255,255,.032);
+  pointer-events:none;user-select:none;
+}
+.section{padding:108px 0;position:relative}
+.section-head{
+  display:grid;grid-template-columns:84px 1fr;gap:30px;
+  margin-bottom:46px;
+}
+.section-num{font-family:var(--mono);font-size:11px;letter-spacing:.08em;color:var(--red);padding-top:9px}
+.section-head h2{
+  margin:0 0 16px;max-width:940px;
+  font-family:var(--serif);font-weight:600;
+  font-size:clamp(38px,5.2vw,62px);line-height:1.1;letter-spacing:-.035em;
+}
+.section-head p{max-width:760px;margin:0;color:var(--muted);font-size:14px;line-height:1.95}
+.stat-band{
+  display:grid;grid-template-columns:repeat(4,1fr);
+  border-top:1px solid var(--ink);border-bottom:1px solid var(--line);
+  margin-bottom:30px;
+}
+.stat-band div{padding:22px 22px 22px 0;border-right:1px solid var(--line)}
+.stat-band div:last-child{border-right:0}
+.stat-band span{display:block;min-height:34px;color:var(--muted);font-size:11px;line-height:1.5;letter-spacing:.03em}
+.stat-band b{display:block;font-family:var(--serif);font-weight:600;font-size:32px;line-height:1;margin-top:8px}
+.stat-band b em{font-style:normal;font-size:13px;font-family:var(--sans);font-weight:400;margin-left:2px;color:var(--muted)}
+.stat-band .accent b{color:var(--red)}
+.chart-card{
+  position:relative;
+  background:var(--card);
+  border:1px solid var(--line);
+  padding:30px 32px 26px;
+  box-shadow:0 24px 60px rgba(23,21,19,.07);
+}
+.chart-toolbar{
+  display:flex;justify-content:space-between;align-items:flex-start;gap:20px;flex-wrap:wrap;
+  margin-bottom:22px;
+}
+.micro{display:block;margin-bottom:7px;font-family:var(--mono);font-size:10px;letter-spacing:.1em;color:var(--red)}
+.chart-toolbar h3{margin:0;font-family:var(--serif);font-size:27px;font-weight:600;letter-spacing:-.02em}
+.chart-toolbar .sub{margin:9px 0 0;font-size:11px;color:var(--muted);line-height:1.6}
+.seg{
+  display:inline-flex;border:1px solid var(--line);background:rgba(255,255,255,.35);
+  padding:3px;gap:2px;
+}
+.seg button{
+  border:0;background:transparent;color:var(--muted);
+  padding:7px 11px;font-size:11px;cursor:pointer;
+  transition:background .2s,color .2s;
+}
+.seg button:hover{color:var(--ink)}
+.seg button.active{background:var(--ink);color:var(--paper)}
+.axis-row{
+  display:grid;grid-template-columns:176px 1fr 64px;gap:12px;
+  align-items:center;margin-bottom:6px;
+}
+.axis-track{position:relative;height:17px}
+.axis-track span{
+  position:absolute;top:0;transform:translateX(-50%);
+  font-family:var(--mono);font-size:10px;color:var(--muted);
+}
+.axis-track span:first-child{transform:none}
+.axis-track span:last-child{transform:translateX(-100%)}
+.bars .bar-row{
+  display:grid;grid-template-columns:176px 1fr 64px;gap:12px;
+  align-items:center;padding:6px 0;
+}
+.bar-label{
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  font-size:12px;color:var(--ink-soft);
+}
+.bar-track{position:relative;height:12px;background:rgba(23,21,19,.045);overflow:hidden}
+.bar-track::after{
+  content:"";position:absolute;inset:0;
+  background:repeating-linear-gradient(90deg, transparent 0, transparent calc(25% - 1px), rgba(23,21,19,.055) calc(25% - 1px), rgba(23,21,19,.055) 25%);
+  pointer-events:none;
+}
+.bar-fill{
+  display:block;height:100%;width:var(--w);
+  background:linear-gradient(90deg, rgba(29,107,99,.75), var(--teal));
+  animation:grow .75s cubic-bezier(.2,.75,.2,1) both;
+}
+.bar-row.highlight .bar-fill{background:linear-gradient(90deg, #a93220, var(--red))}
+.bar-row.highlight .bar-label{font-weight:600;color:var(--ink)}
+.bar-row.highlight .bar-value{color:var(--red);font-weight:600}
+.bar-value{font-family:var(--mono);font-size:12px;text-align:right;color:var(--ink-soft)}
+.chart-foot{
+  display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;
+  margin-top:18px;padding-top:14px;border-top:1px solid var(--line-soft);
+  color:var(--muted);font-size:10px;line-height:1.6;
+}
+.chart-foot strong{color:var(--ink);font-weight:600}
+.insight-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:22px}
+.insight-card{
+  position:relative;background:rgba(251,248,241,.62);
+  border:1px solid var(--line);padding:23px 24px 21px;
+}
+.insight-card::before{content:"";position:absolute;left:-1px;top:-1px;width:34px;height:2px;background:var(--red)}
+.insight-card .k{display:block;font-size:10px;letter-spacing:.1em;color:var(--muted);text-transform:uppercase}
+.insight-card b{display:block;font-family:var(--serif);font-size:29px;font-weight:600;line-height:1.1;margin:10px 0 7px}
+.insight-card p{margin:0;color:var(--muted);font-size:12px;line-height:1.75}
+.ruler-section{
+  background:linear-gradient(180deg, var(--paper-2), #ede6d9 60%, var(--paper-2));
+  border-top:1px solid var(--line);border-bottom:1px solid var(--line);
+}
+.ruler-layout{display:grid;grid-template-columns:360px 1fr;gap:28px;align-items:start}
+.ruler-control{
+  position:sticky;top:22px;
+  background:var(--ink);color:var(--paper);
+  padding:30px 28px 28px;
+  box-shadow:0 26px 58px rgba(23,21,19,.18);
+}
+.control-label{font-family:var(--mono);font-size:10px;letter-spacing:.12em;color:var(--gold);text-transform:uppercase}
+.salary-display{display:flex;align-items:baseline;gap:8px;margin:16px 0 4px}
+.salary-display strong{font-family:var(--serif);font-weight:600;font-size:74px;line-height:.95;letter-spacing:-.05em}
+.salary-display em{font-style:normal;font-size:13px;color:rgba(243,238,228,.5)}
+.monthly{margin:0;color:rgba(243,238,228,.48);font-size:11px}
+.monthly b{color:var(--gold);font-family:var(--mono);font-weight:500;font-size:12px}
+input[type="range"]{
+  -webkit-appearance:none;appearance:none;
+  width:100%;height:4px;margin:30px 0 8px;
+  background:rgba(255,255,255,.2);border-radius:99px;outline:none;cursor:pointer;
+}
+input[type="range"]::-webkit-slider-thumb{
+  -webkit-appearance:none;width:19px;height:19px;border-radius:50%;
+  background:var(--red);border:3px solid var(--ink);
+  box-shadow:0 0 0 1px var(--red);cursor:grab;
+}
+input[type="range"]::-moz-range-thumb{
+  width:15px;height:15px;border-radius:50%;background:var(--red);
+  border:3px solid var(--ink);box-shadow:0 0 0 1px var(--red);cursor:grab;
+}
+.range-scale{display:flex;justify-content:space-between;font-family:var(--mono);font-size:9px;color:rgba(243,238,228,.34)}
+.preset-row{display:flex;flex-wrap:wrap;gap:7px;margin-top:22px}
+.preset{
+  border:1px solid rgba(255,255,255,.18);background:transparent;color:rgba(243,238,228,.66);
+  padding:7px 9px;font-size:10px;cursor:pointer;transition:all .2s;
+}
+.preset:hover,.preset.active{border-color:var(--red);color:#fff;background:rgba(207,70,47,.18)}
+.control-note{margin:22px 0 0;padding-top:16px;border-top:1px solid rgba(255,255,255,.13);color:rgba(243,238,228,.4);font-size:10px;line-height:1.75}
+.ruler-main{min-width:0}
+.ruler-summary{
+  min-height:58px;margin:0 0 16px;
+  font-family:var(--serif);font-size:22px;line-height:1.55;letter-spacing:-.02em;
+}
+.ruler-summary b{color:var(--red);font-weight:600}
+.ruler-cards{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
+.ruler-card{
+  display:flex;flex-direction:column;min-height:262px;
+  background:var(--card);border:1px solid var(--line);padding:22px 23px 20px;
+}
+.rc-top{display:flex;justify-content:space-between;align-items:flex-start;gap:14px}
+.rc-top h4{margin:0;max-width:230px;font-family:var(--serif);font-size:21px;font-weight:600;line-height:1.25}
+.rc-index{font-family:var(--mono);font-size:10px;color:var(--red);white-space:nowrap;padding-top:4px}
+.rc-median{display:flex;align-items:baseline;gap:4px;margin:17px 0 7px}
+.rc-median span{font-size:10px;color:var(--muted);margin-right:3px}
+.rc-median b{font-family:var(--serif);font-weight:600;font-size:36px;line-height:1;letter-spacing:-.03em}
+.rc-median em{font-style:normal;font-size:11px;color:var(--muted)}
+.rc-pill{
+  align-self:flex-start;display:inline-block;
+  padding:5px 9px;margin-bottom:18px;
+  background:rgba(207,70,47,.1);color:var(--red-deep);
+  font-size:11px;letter-spacing:.02em;
+}
+.rc-pill.low{background:rgba(29,107,99,.1);color:var(--teal)}
+.strip-track{
+  position:relative;height:6px;margin:2px 0 9px;
+  background:linear-gradient(90deg, rgba(29,107,99,.18), rgba(181,138,60,.22) 52%, rgba(207,70,47,.24));
+}
+.strip-median{position:absolute;top:-3px;width:1px;height:12px;background:var(--ink);opacity:.28}
+.strip-marker{
+  position:absolute;top:50%;left:50%;width:13px;height:13px;
+  border-radius:50%;background:var(--red);border:3px solid var(--card);
+  box-shadow:0 0 0 1px var(--red);
+  transform:translate(-50%,-50%);transition:left .35s cubic-bezier(.2,.75,.2,1);
+}
+.strip-labels{display:flex;justify-content:space-between;gap:10px;font-family:var(--mono);font-size:9px;color:var(--muted)}
+.rc-detail{margin:12px 0 0;color:var(--muted);font-size:10px;line-height:1.7}
+.data-details{margin-top:20px;border-top:1px solid var(--line);padding-top:14px}
+.data-details summary{cursor:pointer;color:var(--muted);font-size:11px;letter-spacing:.03em}
+.data-details summary:hover{color:var(--ink)}
+.table-wrap{overflow-x:auto;margin-top:14px}
+table{width:100%;border-collapse:collapse;font-size:11px;white-space:nowrap}
+th,td{padding:9px 10px;text-align:right;border-bottom:1px solid var(--line-soft)}
+th{color:var(--muted);font-weight:500;font-size:10px}
+th:first-child,td:first-child{text-align:left;white-space:normal}
+td:first-child{color:var(--ink-soft)}
+.job-layout{display:grid;grid-template-columns:1fr;gap:22px}
+.job-chart{
+  background:var(--card);border:1px solid var(--line);padding:28px 30px 22px;
+  box-shadow:0 24px 60px rgba(23,21,19,.06);
+}
+.db-axis{display:grid;grid-template-columns:208px 1fr 58px;gap:14px;align-items:center;margin-bottom:5px}
+.db-axis .axis-track{height:17px}
+.db-row{
+  display:grid;grid-template-columns:208px 1fr 58px;gap:14px;
+  align-items:center;padding:9px 0;border-bottom:1px solid var(--line-soft);
+}
+.db-row:last-child{border-bottom:0}
+.db-label{font-size:12px;line-height:1.4;color:var(--ink-soft)}
+.db-label small{display:block;margin-top:2px;color:var(--muted);font-size:9px;line-height:1.35}
+.db-track{position:relative;height:24px}
+.db-track::before{content:"";position:absolute;left:0;right:0;top:50%;height:1px;background:rgba(23,21,19,.08)}
+.db-range{
+  position:absolute;top:50%;height:4px;border-radius:99px;
+  background:linear-gradient(90deg, rgba(29,107,99,.24), rgba(29,107,99,.5));
+  transform:translateY(-50%);
+}
+.db-dot{
+  position:absolute;top:50%;width:11px;height:11px;border-radius:50%;
+  background:var(--red);border:2px solid var(--card);
+  box-shadow:0 0 0 1px var(--red);
+  transform:translate(-50%,-50%);z-index:2;
+}
+.db-value{font-family:var(--mono);font-size:12px;text-align:right;color:var(--ink-soft)}
+.job-legend{
+  display:flex;align-items:center;gap:18px;flex-wrap:wrap;
+  margin:0 0 18px;color:var(--muted);font-size:10px;
+}
+.job-legend span{display:inline-flex;align-items:center;gap:7px}
+.legend-dot{width:9px;height:9px;border-radius:50%;background:var(--red);display:inline-block}
+.legend-line{width:28px;height:3px;background:rgba(29,107,99,.42);display:inline-block}
+.emerging{
+  display:grid;grid-template-columns:220px 1fr;gap:28px;align-items:start;
+  margin-top:22px;padding:24px 26px;
+  background:rgba(251,248,241,.62);border:1px solid var(--line);
+}
+.emerging h3{margin:0 0 8px;font-family:var(--serif);font-size:22px;font-weight:600;line-height:1.25}
+.emerging p{margin:0;color:var(--muted);font-size:10px;line-height:1.7}
+.emerging-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:16px}
+.em-item .name{display:block;min-height:30px;color:var(--muted);font-size:10px;line-height:1.4}
+.em-item b{display:block;margin:6px 0 7px;font-family:var(--serif);font-size:26px;font-weight:600;line-height:1}
+.em-item .em-bar{height:4px;background:rgba(23,21,19,.06);overflow:hidden}
+.em-item .em-bar i{display:block;height:100%;width:var(--w);background:rgba(29,107,99,.65);animation:grow .8s cubic-bezier(.2,.75,.2,1) both}
+.em-item.highlight b{color:var(--red)}
+.em-item.highlight .em-bar i{background:var(--red)}
+.job-note{
+  margin:18px 0 0;padding:13px 15px;border-left:2px solid var(--gold);
+  background:rgba(181,138,60,.06);color:var(--muted);font-size:11px;line-height:1.8;
+}
+.job-note strong{color:var(--ink);font-weight:600}
+.edu-grid{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+.edu-card{background:var(--card);border:1px solid var(--line);padding:27px 28px 24px}
+.edu-card h3{margin:0 0 7px;font-family:var(--serif);font-size:25px;font-weight:600;letter-spacing:-.02em}
+.edu-card .sub{margin:0 0 20px;color:var(--muted);font-size:10px;line-height:1.6}
+.degree-bars{
+  display:flex;align-items:flex-end;gap:14px;height:286px;
+  padding:8px 4px 0;border-bottom:1px solid var(--line);
+}
+.degree{
+  display:flex;flex:1;flex-direction:column;align-items:center;justify-content:flex-end;
+  height:100%;min-width:0;
+}
+.degree-plot{display:flex;align-items:flex-end;justify-content:center;width:100%;height:225px}
+.degree-bar{
+  width:100%;max-width:54px;min-height:8px;
+  background:linear-gradient(180deg, rgba(29,107,99,.92), rgba(29,107,99,.55));
+  animation:rise .85s cubic-bezier(.2,.75,.2,1) both;
+}
+.degree-bar.highlight{background:linear-gradient(180deg, var(--red), #e4826c)}
+.degree-val{margin:7px 0 4px;font-family:var(--mono);font-size:11px}
+.degree-label{min-height:31px;color:var(--muted);font-size:10px;line-height:1.35;text-align:center}
+.edu-note{margin:16px 0 0;color:var(--muted);font-size:10px;line-height:1.7}
+.edu-bars .bar-row{grid-template-columns:76px 1fr 54px;padding:8px 0}
+.edu-bars .bar-label{font-size:11px}
+.edu-insight{
+  display:flex;align-items:baseline;gap:10px;margin:0 0 15px;
+  font-family:var(--serif);font-size:18px;line-height:1.4;
+}
+.edu-insight b{color:var(--red);font-weight:600;font-size:28px}
+.cost-section{background:var(--ink);color:var(--paper);overflow:hidden}
+.cost-section::before{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:
+    radial-gradient(ellipse at 18% 25%, rgba(181,138,60,.16), transparent 42%),
+    radial-gradient(ellipse at 90% 75%, rgba(207,70,47,.18), transparent 38%);
+}
+.cost-section .wrap{position:relative;z-index:2}
+.cost-section .section-num{color:var(--gold)}
+.cost-section .section-head p{color:rgba(243,238,228,.58)}
+.cost-layout{display:grid;grid-template-columns:.86fr 1.14fr;gap:52px;align-items:center}
+.cost-big .label{display:block;margin-bottom:14px;color:rgba(243,238,228,.48);font-size:11px;letter-spacing:.08em}
+.cost-big .value{display:flex;align-items:baseline;gap:6px;font-family:var(--serif);font-weight:600;font-size:clamp(88px,12vw,166px);line-height:.9;letter-spacing:-.06em;color:var(--gold)}
+.cost-big .value em{font-style:normal;font-size:18px;font-family:var(--sans);font-weight:400;color:rgba(243,238,228,.45);letter-spacing:0}
+.cost-big p{max-width:360px;margin:22px 0 0;color:rgba(243,238,228,.5);font-size:11px;line-height:1.8}
+.cost-side{min-width:0}
+.stack-title{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:12px;color:rgba(243,238,228,.55);font-size:10px;letter-spacing:.04em}
+.stack-bar{display:flex;height:30px;overflow:hidden;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12)}
+.stack-bar i{display:block;height:100%;min-width:2px}
+.stack-legend{display:flex;flex-wrap:wrap;gap:9px 18px;margin-top:13px;font-size:10px;color:rgba(243,238,228,.55)}
+.stack-legend span{display:inline-flex;align-items:center;gap:6px}
+.stack-legend i{display:inline-block;width:7px;height:7px}
+.stack-legend b{font-family:var(--mono);font-weight:500;color:var(--paper)}
+.cost-metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:0;margin-top:40px;border-top:1px solid rgba(255,255,255,.17)}
+.metric{padding:22px 22px 0 0;border-right:1px solid rgba(255,255,255,.13)}
+.metric:last-child{border-right:0}
+.metric b{display:block;font-family:var(--serif);font-weight:600;font-size:37px;line-height:1;color:var(--paper)}
+.metric b em{font-style:normal;font-size:13px;font-family:var(--sans);font-weight:400;color:rgba(243,238,228,.45);margin-left:2px}
+.metric span{display:block;margin-top:9px;color:rgba(243,238,228,.43);font-size:10px;line-height:1.55}
+.cost-foot{margin-top:38px;padding-top:16px;border-top:1px solid rgba(255,255,255,.12);color:rgba(243,238,228,.34);font-size:10px;line-height:1.7}
+.anatomy{display:flex;height:56px;margin:6px 0 24px;border:1px solid var(--line);background:var(--card);overflow:hidden}
+.anatomy div{display:flex;align-items:center;justify-content:center;min-width:0;font-family:var(--mono);font-size:11px;color:var(--paper);white-space:nowrap;overflow:hidden}
+.anatomy-note{margin:-12px 0 24px;color:var(--muted);font-size:10px;line-height:1.6}
+.anatomy .a1{background:var(--ink)}
+.anatomy .a2{background:var(--teal)}
+.anatomy .a3{background:var(--red)}
+.method-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:0;border-top:1px solid var(--ink);border-bottom:1px solid var(--line);margin-bottom:30px}
+.method-stat{padding:19px 20px 18px 0;border-right:1px solid var(--line)}
+.method-stat:last-child{border-right:0}
+.method-stat b{display:block;font-family:var(--serif);font-weight:600;font-size:31px;line-height:1;margin-bottom:7px}
+.method-stat span{display:block;color:var(--muted);font-size:10px;line-height:1.55}
+.caveats{display:grid;grid-template-columns:repeat(2,1fr);gap:1px;background:var(--line);border:1px solid var(--line)}
+.caveat{background:var(--paper);padding:25px 26px 24px}
+.caveat h4{margin:0 0 9px;font-family:var(--serif);font-size:20px;font-weight:600;line-height:1.25;letter-spacing:-.015em}
+.caveat p{margin:0;color:var(--muted);font-size:12px;line-height:1.85}
+.caveat p + p{margin-top:8px}
+.caveat strong{color:var(--ink);font-weight:600}
+.mapping{
+  display:grid;grid-template-columns:180px 1fr;gap:22px;align-items:center;
+  margin-top:22px;padding:22px 24px;background:rgba(29,107,99,.06);border-left:2px solid var(--teal);
+}
+.mapping h3{margin:0;font-family:var(--serif);font-size:20px;font-weight:600;line-height:1.3}
+.mapping p{margin:0;color:var(--muted);font-size:11px;line-height:1.8}
+.mapping mark{background:rgba(29,107,99,.12);color:var(--ink);padding:1px 3px}
+footer{background:#0e0d0b;color:rgba(243,238,228,.56);padding:54px 0 28px;border-top:1px solid rgba(255,255,255,.1)}
+.footer-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:50px}
+footer h3{margin:0 0 13px;font-family:var(--serif);font-weight:600;font-size:29px;line-height:1.25;color:var(--paper);letter-spacing:-.02em}
+footer p{margin:0;font-size:11px;line-height:1.85}
+.footer-links{display:flex;flex-direction:column;gap:10px;font-size:11px}
+.footer-links a{display:inline-flex;align-items:baseline;justify-content:space-between;gap:18px;padding-bottom:8px;border-bottom:1px solid rgba(255,255,255,.1);transition:color .2s}
+.footer-links a:hover{color:var(--gold)}
+.footer-links a span{color:rgba(243,238,228,.3);font-family:var(--mono);font-size:9px;white-space:nowrap}
+.fineprint{
+  display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;
+  margin-top:34px;padding-top:16px;border-top:1px solid rgba(255,255,255,.1);
+  color:rgba(243,238,228,.28);font-size:9px;line-height:1.7;
+}
+.tooltip{
+  position:fixed;z-index:99;max-width:260px;pointer-events:none;
+  background:var(--ink);color:var(--paper);padding:10px 12px;
+  font-size:11px;line-height:1.75;box-shadow:0 12px 30px rgba(0,0,0,.25);
+  opacity:0;transform:translateY(4px);transition:opacity .15s,transform .15s;
+  border-left:2px solid var(--red);
+}
+.tooltip.show{opacity:1;transform:none}
+@keyframes grow{from{width:0}to{width:var(--w)}}
+@keyframes rise{from{height:0}}
+@media (max-width:980px){
+  .hero-grid{grid-template-columns:1fr;gap:44px;padding:62px 0 46px}
+  .hero-ladder{border-left:0;border-top:1px solid rgba(255,255,255,.17);padding-left:0;padding-top:26px}
+  .section{padding:84px 0}
+  .section-head{grid-template-columns:1fr;gap:8px}
+  .stat-band{grid-template-columns:repeat(2,1fr)}
+  .stat-band div:nth-child(2){border-right:0}
+  .stat-band div:nth-child(3),.stat-band div:nth-child(4){border-top:1px solid var(--line-soft)}
+  .ruler-layout{grid-template-columns:1fr}
+  .ruler-control{position:static}
+  .ruler-cards{grid-template-columns:repeat(2,1fr)}
+  .edu-grid{grid-template-columns:1fr}
+  .cost-layout{grid-template-columns:1fr;gap:36px}
+  .emerging{grid-template-columns:1fr;gap:20px}
+  .emerging-grid{grid-template-columns:repeat(5,1fr)}
+  .method-stats{grid-template-columns:repeat(2,1fr)}
+  .method-stat:nth-child(2){border-right:0}
+  .method-stat:nth-child(3),.method-stat:nth-child(4){border-top:1px solid var(--line-soft)}
+  .footer-grid{grid-template-columns:1fr;gap:32px}
+}
+@media (max-width:720px){
+  .wrap{padding:0 20px}
+  .nav-links{display:none}
+  .hero-meta{grid-template-columns:repeat(2,1fr)}
+  .hero-meta b{font-size:24px}
+  .chart-card,.job-chart,.edu-card{padding:22px 20px 20px}
+  .chart-toolbar{gap:14px}
+  .seg button{padding:7px 9px}
+  .bar-row,.axis-row{grid-template-columns:128px 1fr 52px;gap:9px}
+  .bar-label{font-size:11px}
+  .db-row,.db-axis{grid-template-columns:142px 1fr 48px;gap:10px}
+  .db-label{font-size:11px}
+  .ruler-cards{grid-template-columns:1fr}
+  .ruler-summary{font-size:19px}
+  .insight-grid{grid-template-columns:1fr}
+  .caveats{grid-template-columns:1fr}
+  .cost-metrics{grid-template-columns:repeat(2,1fr)}
+  .metric:nth-child(2){border-right:0}
+  .metric:nth-child(3),.metric:nth-child(4){border-top:1px solid rgba(255,255,255,.13);margin-top:0;padding-top:22px}
+  .emerging-grid{grid-template-columns:repeat(2,1fr)}
+  .em-item:last-child{grid-column:1/-1}
+  .mapping{grid-template-columns:1fr;gap:9px}
+  .anatomy div{font-size:9px}
+}
+@media (max-width:520px){
+  .kicker{font-size:9px;gap:8px}
+  .hero-grid{padding-top:48px}
+  .hero-actions .btn{flex:1}
+  .stat-band b{font-size:26px}
+  .section{padding:70px 0}
+  .chart-toolbar h3{font-size:23px}
+  .bar-row,.axis-row{grid-template-columns:108px 1fr 48px}
+  .bar-label{font-size:10px}
+  .db-row,.db-axis{grid-template-columns:118px 1fr 44px}
+  .db-label{font-size:10px}
+  .db-value{font-size:11px}
+  .degree-bars{gap:7px;height:250px}
+  .degree-plot{height:190px}
+  .degree-label{font-size:9px}
+  .cost-big .value{font-size:88px}
+  .metric b{font-size:31px}
+  .method-stats{grid-template-columns:1fr 1fr}
+  .fineprint{display:block}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+}
+</style>
+</head>
+<body>
+
+<header class="hero" id="top">
+  <div class="wrap">
+    <nav class="nav" aria-label="页面导航">
+      <a class="brand" href="#top"><span class="brand-mark"></span>深圳工资价位 <i>2025</i></a>
+      <div class="nav-links">
+        <a href="#overview">全城</a>
+        <a href="#ruler">四把尺</a>
+        <a href="#jobs">技术岗</a>
+        <a href="#education">学历</a>
+        <a href="#cost">人工成本</a>
+        <a href="#method">口径</a>
+      </div>
+    </nav>
+  </div>
+
+  <div class="wrap">
+    <div class="hero-grid">
+      <div class="hero-copy">
+        <p class="kicker"><span>REPORT 2025</span> 深圳市人力资源市场工资价位</p>
+        <h1>在深圳，<br><span>工资有价。</span></h1>
+        <p class="hero-lede">一份报告，75 张表，4,794 家企业。把 2024 年的薪酬切成五档——<strong>10%、25%、50%、75%、90%</strong>，让“高不高”变成可以对照的刻度。</p>
+        <div class="hero-actions">
+          <a class="btn primary" href="#overview">看全城 <span>↓</span></a>
+          <a class="btn ghost" href="#ruler">用尺子量一量</a>
+        </div>
+      </div>
+
+      <div class="hero-ladder" aria-label="全行业年薪分位">
+        <div class="ladder-cap">全行业 · 年薪分位</div>
+        <div class="ladder-row">
+          <span class="ladder-pct">90%</span><span class="ladder-name">高位数</span>
+          <div class="ladder-bar"><i style="--w:100%"></i></div><b>24.98</b>
+        </div>
+        <div class="ladder-row">
+          <span class="ladder-pct">75%</span><span class="ladder-name">上四分位</span>
+          <div class="ladder-bar"><i style="--w:61.7%"></i></div><b>15.42</b>
+        </div>
+        <div class="ladder-row highlight">
+          <span class="ladder-pct">50%</span><span class="ladder-name">中位数</span>
+          <div class="ladder-bar"><i style="--w:38.5%"></i></div><b>9.61</b>
+        </div>
+        <div class="ladder-row">
+          <span class="ladder-pct">25%</span><span class="ladder-name">下四分位</span>
+          <div class="ladder-bar"><i style="--w:28.2%"></i></div><b>7.05</b>
+        </div>
+        <div class="ladder-row">
+          <span class="ladder-pct">10%</span><span class="ladder-name">低位数</span>
+          <div class="ladder-bar"><i style="--w:22.1%"></i></div><b>5.52</b>
+        </div>
+        <div class="ladder-note">单位：万元 / 人·年</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <div class="hero-meta">
+      <div><b>4,794</b><span>调查企业</span></div>
+      <div><b>19</b><span>国民经济行业门类</span></div>
+      <div><b>75</b><span>张数据表</span></div>
+      <div><b>2024</b><span>调查期 · 全年</span></div>
+    </div>
+  </div>
+  <div class="hero-watermark" aria-hidden="true">2025</div>
+</header>
+
+<main>
+  <section class="section" id="overview">
+    <div class="wrap">
+      <div class="section-head">
+        <div class="section-num">01 / OVERVIEW</div>
+        <div>
+          <h2>先看全城：<br>中位数是 9.61 万。</h2>
+          <p>报告用五个分位描述“市场价位”，而不是一个平均工资。50% 分位是排在最中间的那个数；10% 与 90% 分位，则分别给出低端和高端的参照。先把这个坐标放在脑子里，再看行业。</p>
+        </div>
+      </div>
+
+      <div class="stat-band">
+        <div><span>全行业中位</span><b>9.61<em>万</em></b></div>
+        <div class="accent"><span>软件和信息技术服务业中位</span><b>16.24<em>万</em></b></div>
+        <div><span>计算机软件工程技术人员中位</span><b>18.46<em>万</em></b></div>
+        <div><span>金融业中位</span><b>21.62<em>万</em></b></div>
+      </div>
+
+      <div class="chart-card">
+        <div class="chart-toolbar">
+          <div>
+            <span class="micro">图 01 · 行业门类</span>
+            <h3>同一张榜单，五种分位</h3>
+            <p class="sub">单位：万元 / 人·年。点击右上角切换分位；行业按当前分位从高到低排列。</p>
+          </div>
+          <div class="seg" id="industry-seg" role="tablist" aria-label="选择分位">
+            <button type="button" data-q="0" role="tab" aria-selected="false">10%</button>
+            <button type="button" data-q="1" role="tab" aria-selected="false">25%</button>
+            <button type="button" data-q="2" role="tab" aria-selected="true" class="active">50%</button>
+            <button type="button" data-q="3" role="tab" aria-selected="false">75%</button>
+            <button type="button" data-q="4" role="tab" aria-selected="false">90%</button>
+          </div>
+        </div>
+        <div id="industry-axis"></div>
+        <div class="bars" id="industry-bars"></div>
+        <div class="chart-foot">
+          <span>当前分位下，全行业参考值：<strong id="industry-ref">9.61 万</strong></span>
+          <span>数据来源：报告表 1「分行业门类的工资价位」</span>
+        </div>
+      </div>
+
+      <div class="insight-grid">
+        <article class="insight-card">
+          <span class="k">最高中位</span>
+          <b>金融业 · 21.62 万</b>
+          <p>在 16 个有发布的行业门类里，金融业的中位年薪最高。</p>
+        </article>
+        <article class="insight-card">
+          <span class="k">软件行业</span>
+          <b>16.24 万</b>
+          <p>比全行业中位 9.61 万高约 69%。同一笔钱，放进不同行业，刻度会变。</p>
+        </article>
+        <article class="insight-card">
+          <span class="k">最高 / 最低</span>
+          <b>约 3.1 倍</b>
+          <p>金融业中位 21.62 万，住宿和餐饮业中位 6.96 万。</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section ruler-section" id="ruler">
+    <div class="wrap">
+      <div class="section-head">
+        <div class="section-num">02 / RULER</div>
+        <div>
+          <h2>同一笔钱，<br>四把尺子量出四种位置。</h2>
+          <p>“18 万”到底算高还是低？答案取决于你把它放在哪一组里。下面四把尺子都来自这份报告：全行业、软件行业、软件工程岗位、本科 4~5 年。拖动年薪，看它分别落在什么位置。</p>
+        </div>
+      </div>
+
+      <div class="ruler-layout">
+        <aside class="ruler-control" aria-label="年薪输入">
+          <div class="control-label">输入税前年薪</div>
+          <div class="salary-display"><strong id="salary-display">18.0</strong><em>万元 / 年</em></div>
+          <p class="monthly">折合月薪约 <b id="monthly">1.50</b> 万元</p>
+          <input id="salary-range" type="range" min="4" max="40" step="0.1" value="18" aria-label="税前年薪，单位万元">
+          <div class="range-scale"><span>4 万</span><span>40 万</span></div>
+          <div class="preset-row" id="presets">
+            <button type="button" class="preset" data-v="10">10 万</button>
+            <button type="button" class="preset" data-v="15">15 万</button>
+            <button type="button" class="preset active" data-v="18">18 万</button>
+            <button type="button" class="preset" data-v="20">20 万</button>
+            <button type="button" class="preset" data-v="25">25 万</button>
+            <button type="button" class="preset" data-v="30">30 万</button>
+          </div>
+          <p class="control-note">分位位置在相邻分位点之间线性插值；低于 10% 或高于 90% 时，只标注“低于 10 分位 / 90 分位以上”，不向外推算。</p>
+        </aside>
+
+        <div class="ruler-main">
+          <div class="ruler-summary" id="ruler-summary"></div>
+          <div class="ruler-cards" id="ruler-cards"></div>
+          <details class="data-details">
+            <summary>查看四把尺子的完整五档数据</summary>
+            <div class="table-wrap">
+              <table id="ruler-table">
+                <thead><tr><th>口径</th><th>10%</th><th>25%</th><th>50%</th><th>75%</th><th>90%</th></tr></thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </details>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="jobs">
+    <div class="wrap">
+      <div class="section-head">
+        <div class="section-num">03 / TECH JOBS</div>
+        <div>
+          <h2>技术岗位内部，<br>也有 10% 到 90% 的距离。</h2>
+          <p>把镜头拉近到“专业技术人员”里的十个技术岗位。圆点是中位数，横线是 10% 到 90% 分位的区间。同一岗位名称下，价位的跨度可能比岗位之间的差异更大。</p>
+        </div>
+      </div>
+
+      <div class="job-layout">
+        <div class="job-chart">
+          <div class="job-legend">
+            <span><i class="legend-dot"></i>中位数</span>
+            <span><i class="legend-line"></i>10% ~ 90% 分位</span>
+            <span style="margin-left:auto;">单位：万元 / 年</span>
+          </div>
+          <div class="db-axis" id="job-axis"></div>
+          <div class="dumbbell" id="job-chart"></div>
+          <p class="job-note"><strong>岗位映射：</strong>报告第三部分把“计算机软件工程技术人员”对应到系统工程师、IT 工程师、ERP 工程师等市场岗位名；它和“软件和信息技术服务业”是岗位口径与行业口径的区别，不能混着比。</p>
+        </div>
+
+        <div class="emerging">
+          <div>
+            <h3>战略性新兴产业</h3>
+            <p>按产业集群统计的中位年薪。它是另一套分类，不等于上面的行业门类。</p>
+          </div>
+          <div class="emerging-grid" id="emerging-grid"></div>
+        </div>
+      </div>
+
+      <details class="data-details">
+        <summary>查看十个技术岗位的完整五档数据</summary>
+        <div class="table-wrap">
+          <table id="job-table">
+            <thead><tr><th>职业</th><th>10%</th><th>25%</th><th>50%</th><th>75%</th><th>90%</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </details>
+    </div>
+  </section>
+
+  <section class="section" id="education">
+    <div class="wrap">
+      <div class="section-head">
+        <div class="section-num">04 / EDUCATION</div>
+        <div>
+          <h2>学历是一条线，<br>工龄是另一条线。</h2>
+          <p>报告同时按学历和工龄分组。学历越高，中位工资越高；本科内部，工龄越长，中位工资也越高。但这两条线并不独立：学历、工龄、行业、岗位往往缠在一起。</p>
+        </div>
+      </div>
+
+      <div class="edu-grid">
+        <article class="edu-card">
+          <h3>学历 · 中位年薪</h3>
+          <p class="sub">单位：万元 / 年。取各学历全工龄段的中位值。</p>
+          <div class="degree-bars" aria-label="各学历中位年薪">
+            <div class="degree">
+              <div class="degree-plot"><div class="degree-bar" style="height:94.5%"></div></div>
+              <div class="degree-val">30.25</div><div class="degree-label">博士</div>
+            </div>
+            <div class="degree">
+              <div class="degree-plot"><div class="degree-bar" style="height:82.3%"></div></div>
+              <div class="degree-val">26.34</div><div class="degree-label">硕士</div>
+            </div>
+            <div class="degree">
+              <div class="degree-plot"><div class="degree-bar highlight" style="height:49.2%"></div></div>
+              <div class="degree-val">15.75</div><div class="degree-label">本科</div>
+            </div>
+            <div class="degree">
+              <div class="degree-plot"><div class="degree-bar" style="height:33.3%"></div></div>
+              <div class="degree-val">10.64</div><div class="degree-label">大专</div>
+            </div>
+            <div class="degree">
+              <div class="degree-plot"><div class="degree-bar" style="height:25.0%"></div></div>
+              <div class="degree-val">8.01</div><div class="degree-label">高中 /<br>中专 / 技校</div>
+            </div>
+            <div class="degree">
+              <div class="degree-plot"><div class="degree-bar" style="height:21.0%"></div></div>
+              <div class="degree-val">6.72</div><div class="degree-label">初中及<br>以下</div>
+            </div>
+          </div>
+          <p class="edu-note">博士中位约为初中及以下的 4.5 倍。但这是“学历分组”的差异，不是“多读一个学位就多拿多少钱”的因果。</p>
+        </article>
+
+        <article class="edu-card">
+          <h3>本科 · 按工龄</h3>
+          <p class="sub">单位：万元 / 年。同样本科学历，工龄从“1 年以下”走到“11 年以上”。</p>
+          <div class="edu-bars" id="edu-bars"></div>
+          <p class="edu-note">本科 4~5 年中位 12.60 万；11 年以上中位 18.27 万。工龄的斜率，比学历之间的落差更贴近日常体感。</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section cost-section" id="cost">
+    <div class="wrap">
+      <div class="section-head">
+        <div class="section-num">05 / LABOR COST</div>
+        <div>
+          <h2>企业为一个人，<br>花的钱不止工资。</h2>
+          <p>“人工成本”是企业在生产经营中使用劳动力发生的全部直接和间接费用。报告给出的全市中位是 12.61 万元/人·年，其中劳动报酬占 83.4%。</p>
+        </div>
+      </div>
+
+      <div class="cost-layout">
+        <div class="cost-big">
+          <span class="label">全市企业人工成本 · 中位</span>
+          <div class="value">12.61<em>万元 / 人·年</em></div>
+          <p>这是“企业用工”的账，不是“个人到手”的账。两者口径不同，不能直接相减。</p>
+        </div>
+        <div class="cost-side">
+          <div class="stack-title"><span>人工成本构成</span><span>全市 · %</span></div>
+          <div class="stack-bar" aria-label="人工成本构成">
+            <i style="width:83.4%;background:#c94b35"></i>
+            <i style="width:2.7%;background:#b58a3c"></i>
+            <i style="width:0.3%;background:#776e5e"></i>
+            <i style="width:9.0%;background:#2f8078"></i>
+            <i style="width:0.2%;background:#d8c3a0"></i>
+            <i style="width:2.6%;background:#e7d9c2"></i>
+            <i style="width:1.8%;background:#5c564c"></i>
+          </div>
+          <div class="stack-legend">
+            <span><i style="background:#c94b35"></i>劳动报酬 <b>83.4</b></span>
+            <span><i style="background:#b58a3c"></i>福利费用 <b>2.7</b></span>
+            <span><i style="background:#776e5e"></i>教育经费 <b>0.3</b></span>
+            <span><i style="background:#2f8078"></i>保险费用 <b>9.0</b></span>
+            <span><i style="background:#d8c3a0"></i>住房费用 <b>0.2</b></span>
+            <span><i style="background:#e7d9c2"></i>劳动保护 <b>2.6</b></span>
+            <span><i style="background:#5c564c"></i>其他 <b>1.8</b></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="cost-metrics">
+        <div class="metric"><b>15.9<em>%</em></b><span>人工成本占总成本的比重</span></div>
+        <div class="metric"><b>13.5<em>%</em></b><span>人事费用率（人工成本 / 销售收入）</span></div>
+        <div class="metric"><b>739<em>元</em></b><span>每投入 100 元人工成本带来的销售收入</span></div>
+        <div class="metric"><b>44<em>元</em></b><span>每投入 100 元人工成本带来的利润</span></div>
+      </div>
+      <p class="cost-foot">人工成本包括：从业人员劳动报酬、福利费用、教育经费、社会保险费用、劳动保护费用、住房费用和其他人工成本。上述“全市”数据来自报告第二部分的人工成本水平、构成与效益表。</p>
+    </div>
+  </section>
+
+  <section class="section" id="method">
+    <div class="wrap">
+      <div class="section-head">
+        <div class="section-num">06 / METHOD</div>
+        <div>
+          <h2>数字之外，<br>先看这份报告怎么来的。</h2>
+          <p>这份报告不是“全量工资普查”，而是对 4,794 家企业的调查。它把数据切成 75 张表，并对每一个发布格子的样本量设了门槛。知道这些，才能知道哪些结论可以信、哪些只能看个方向。</p>
+        </div>
+      </div>
+
+      <div class="anatomy" aria-label="报告结构">
+        <div class="a1" style="width:86.7%">工资价位 · 65 张表</div>
+        <div class="a2" style="width:12%">人工成本 · 9 张</div>
+        <div class="a3" style="width:1.3%" title="职业映射 · 1 张表"></div>
+      </div>
+      <p class="anatomy-note">75 张表 = 65 张工资价位 + 9 张人工成本 + 1 张职业映射</p>
+
+      <div class="method-stats">
+        <div class="method-stat"><b>4,794</b><span>调查企业数</span></div>
+        <div class="method-stat"><b>19</b><span>覆盖的国民经济行业门类</span></div>
+        <div class="method-stat"><b>2024</b><span>调查期：2024-01-01 至 12-31</span></div>
+        <div class="method-stat"><b>20 / 100</b><span>发布门槛：企业 ≥20 家、员工 ≥100 人</span></div>
+      </div>
+
+      <div class="caveats">
+        <article class="caveat">
+          <h4>不是 2025 年的工资单</h4>
+          <p>报告名称是“2025 年”，但调查的时期指标是 <strong>2024 年全年</strong>。它描述的是 2024 年的市场价位，不是发布当月的实时行情。</p>
+        </article>
+        <article class="caveat">
+          <h4>4,794 家企业，不是全量</h4>
+          <p>调查对象是 4,794 家企业及其支付工资的劳动者。发布数据还要求每个格子达到“企业样本 ≥20 家、员工样本 ≥100 人”。小格子可能因门槛不发布。</p>
+        </article>
+        <article class="caveat">
+          <h4>抽样细节没有展开</h4>
+          <p>报告正文没有披露抽样方法、员工样本总量和权重。分位数据更适合看<strong>量级、区间和行业排序</strong>，不宜把它当成精确到个位数的刻度。</p>
+        </article>
+        <article class="caveat">
+          <h4>中位数不是平均数</h4>
+          <p>报告给的是 10%、25%、50%、75%、90% 五个分位。50% 分位是排在中间的值，<strong>不会被少数高薪拉高</strong>；90% 分位是后 10% 位置的门槛。</p>
+        </article>
+        <article class="caveat">
+          <h4>工资价位不等于到手工资</h4>
+          <p>报告定义：工资价位是报告期内的工资报酬合计，包括基本工资、绩效工资、津补贴、加班加点工资和特殊情况下支付的工资等。它不是到手收入。</p>
+        </article>
+        <article class="caveat">
+          <h4>行业、岗位、集群是三套口径</h4>
+          <p>行业按企业所属行业分类；“计算机软件工程技术人员”是职业口径；战略性新兴产业是产业集群口径。它们可以互相参照，<strong>但不能直接混着比</strong>。</p>
+        </article>
+      </div>
+
+      <div class="mapping">
+        <h3>112 个职业细类<br>有市场岗位名</h3>
+        <p>报告第三部分把 112 个职业细类对应到市场工种/岗位参考名称。例如：<mark>计算机软件工程技术人员</mark> → 系统工程师、IT 工程师、ERP 工程师；<mark>电子商务师</mark> → 电商运营、网店管理员、网店客服。</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="footer-grid">
+      <div>
+        <h3>数据来源</h3>
+        <p>《深圳市2025年人力资源市场工资价位及行业人工成本信息》<br>深圳市人力资源和社会保障局 · 调查期 2024 年全年<br>本页只使用报告 PDF 内的数据与定义，未引入外部数据。</p>
+      </div>
+      <div class="footer-links">
+        <a href="https://www.sz.gov.cn/attachment/1/1703/1703629/12735140.pdf" target="_blank" rel="noopener">报告原文 PDF <span>sz.gov.cn ↗</span></a>
+        <a href="https://www.sz.gov.cn/szzt2010/sjfb/sjkd/content/mpost_12735140.html" target="_blank" rel="noopener">官方发布页 <span>sz.gov.cn ↗</span></a>
+        <a href="https://github.com/HEIGUAN12138/shenzhen-salary-2025" target="_blank" rel="noopener">GitHub 仓库 <span>README.md ↗</span></a>
+      </div>
+    </div>
+    <div class="fineprint">
+      <span>本页为数据可视化整理，不构成薪酬建议；分位插值与“约第 N 分位”为页面计算，具体数值以报告原文为准。</span>
+      <span>整理：小d</span>
+    </div>
+  </div>
+</footer>
+
+<div class="tooltip" id="tooltip" role="status" aria-live="polite"></div>
+
+<script>
+const industry = [
+  { name: '金融业', v: [87497, 130448, 216176, 364763, 609670] },
+  { name: '信息传输、软件和信息技术服务业', v: [82746, 107062, 162400, 252850, 370238], highlight: true },
+  { name: '科学研究和技术服务业', v: [72458, 95000, 132243, 192031, 285236] },
+  { name: '卫生和社会工作', v: [69292, 84000, 110026, 170012, 259892] },
+  { name: '交通运输、仓储和邮政业', v: [60865, 78902, 106145, 157302, 243600] },
+  { name: '批发和零售业', v: [54326, 70015, 95760, 144000, 231140] },
+  { name: '教育', v: [54364, 71320, 93300, 136625, 216000] },
+  { name: '建筑业', v: [50700, 66090, 93476, 132000, 200355] },
+  { name: '制造业', v: [54840, 66623, 85520, 124069, 199824] },
+  { name: '房地产业', v: [48000, 63318, 84800, 135602, 240000] },
+  { name: '租赁和商务服务业', v: [56067, 71992, 104000, 165052, 247455] },
+  { name: '水利、环境和公共设施管理业', v: [52200, 59934, 87282, 122631, 173210] },
+  { name: '居民服务、修理和其他服务业', v: [46760, 56800, 75110, 102462, 140000] },
+  { name: '文化、体育和娱乐业', v: [46560, 60700, 93200, 152655, 241813] },
+  { name: '住宿和餐饮业', v: [45600, 54000, 69600, 93792, 132000] }
+];
+const allIndustry = [55200, 70476, 96100, 154213, 249800];
+const metricLabels = ['10%', '25%', '50%', '75%', '90%'];
+
+const rulers = [
+  { name: '全行业', short: '全行业', v: [55200, 70476, 96100, 154213, 249800] },
+  { name: '信息传输、软件和信息技术服务业', short: '软件和信息技术服务业', v: [82746, 107062, 162400, 252850, 370238] },
+  { name: '计算机软件工程技术人员', short: '计算机软件工程技术人员', v: [96000, 132000, 184648, 266342, 366246] },
+  { name: '大学本科 · 4~5 年', short: '大学本科 · 4~5 年', v: [81456, 96818, 126000, 171000, 235000] }
+];
+
+const jobs = [
+  { name: '计算机软件工程技术人员', sub: '系统工程师 / IT工程师 / ERP工程师', v: [96000, 132000, 184648, 266342, 366246] },
+  { name: '数据分析处理工程技术人员', v: [85864, 102534, 196247, 233160, 299840] },
+  { name: '嵌入式系统设计工程技术人员', v: [96000, 124077, 161926, 239602, 320829] },
+  { name: '信息和通信工程技术人员', v: [84000, 110400, 161667, 237187, 325096] },
+  { name: '计算机网络工程技术人员', v: [85200, 103338, 143494, 195144, 271000] },
+  { name: '计算机硬件工程技术人员', v: [75000, 95348, 134400, 215169, 275173] },
+  { name: '项目管理工程技术人员', v: [72485, 92600, 131551, 182482, 253639] },
+  { name: '信息安全工程技术人员', v: [77850, 91150, 124540, 183930, 263200] },
+  { name: '信息管理工程技术人员', v: [72000, 96366, 120000, 148352, 201517] },
+  { name: '信息系统运行维护工程技术人员', v: [72094, 84329, 118800, 170000, 234900] }
+];
+
+const emerging = [
+  { name: '低空经济与空天', v: 147000 },
+  { name: '软件与信息服务', v: 135600 },
+  { name: '人工智能', v: 126000, highlight: true },
+  { name: '数字创意', v: 107000 },
+  { name: '整体', v: 94143 }
+];
+const aiValue = 125815;
+emerging[2].v = aiValue;
+
+const eduWork = [
+  { name: '1 年以下', v: 95966 },
+  { name: '2~3 年', v: 112233 },
+  { name: '4~5 年', v: 126000 },
+  { name: '6~10 年', v: 153108 },
+  { name: '11 年以上', v: 182700 }
+];
+
+const yuanToWan = v => (v / 10000).toFixed(2);
+const tipOf = v => v.map((x, i) => `${metricLabels[i]} ${yuanToWan(x)}万`).join('<br>');
+
+function renderIndustry(metric) {
+  const sorted = [...industry].sort((a, b) => b.v[metric] - a.v[metric]);
+  const max = Math.max(...sorted.map(d => d.v[metric]));
+  const axisMax = Math.ceil(max / 10000) * 10000;
+  const axisEl = document.getElementById('industry-axis');
+  const tickHtml = [0, .25, .5, .75, 1].map(p => {
+    const label = (axisMax * p / 10000).toFixed(1);
+    return `<span style="left:${p * 100}%">${label}</span>`;
+  }).join('');
+  axisEl.innerHTML = `<div class="axis-row"><span></span><div class="axis-track">${tickHtml}</div><span></span></div>`;
+
+  const barsEl = document.getElementById('industry-bars');
+  barsEl.innerHTML = sorted.map(d => {
+    const val = d.v[metric];
+    const pct = (val / axisMax * 100).toFixed(2);
+    return `<div class="bar-row${d.highlight ? ' highlight' : ''}" data-tip="${tipOf(d.v)}" title="${d.name}：${yuanToWan(val)} 万元/年">
+      <span class="bar-label">${d.name}</span>
+      <div class="bar-track"><i class="bar-fill" style="--w:${pct}%"></i></div>
+      <span class="bar-value">${yuanToWan(val)}</span>
+    </div>`;
+  }).join('');
+
+  document.getElementById('industry-ref').textContent = `${yuanToWan(allIndustry[metric])} 万`;
+
+  document.querySelectorAll('#industry-seg button').forEach(btn => {
+    const active = Number(btn.dataset.q) === metric;
+    btn.classList.toggle('active', active);
+    btn.setAttribute('aria-selected', active ? 'true' : 'false');
+  });
+}
+
+document.querySelectorAll('#industry-seg button').forEach(btn => {
+  btn.addEventListener('click', () => renderIndustry(Number(btn.dataset.q)));
+});
+
+function percentileOf(x, v) {
+  const [p10, p25, p50, p75, p90] = v;
+  if (x < p10) return { pct: 10, label: '低于 10 分位', low: true };
+  if (x > p90) return { pct: 90, label: '90 分位以上', high: true };
+  const pts = [[10, p10], [25, p25], [50, p50], [75, p75], [90, p90]];
+  for (let i = 0; i < pts.length - 1; i++) {
+    const [a, va] = pts[i];
+    const [b, vb] = pts[i + 1];
+    if (x >= va && x <= vb) {
+      const pct = a + (b - a) * (x - va) / (vb - va);
+      return { pct, label: `约第 ${Math.round(pct)} 分位` };
+    }
+  }
+  return { pct: 50, label: '—' };
+}
+
+function buildRulers() {
+  const cardsEl = document.getElementById('ruler-cards');
+  cardsEl.innerHTML = rulers.map((r, i) => {
+    const medianPos = (r.v[2] - r.v[0]) / (r.v[4] - r.v[0]) * 100;
+    return `<article class="ruler-card" data-ruler="${i}">
+      <div class="rc-top">
+        <h4>${r.short}</h4>
+        <span class="rc-index">0${i + 1}</span>
+      </div>
+      <div class="rc-median"><span>中位</span><b>${yuanToWan(r.v[2])}</b><em>万</em></div>
+      <span class="rc-pill" data-pill></span>
+      <div class="rc-strip">
+        <div class="strip-track">
+          <span class="strip-median" style="left:${medianPos}%"></span>
+          <i class="strip-marker" data-marker></i>
+        </div>
+        <div class="strip-labels"><span>10% ${yuanToWan(r.v[0])}</span><span>90% ${yuanToWan(r.v[4])}</span></div>
+      </div>
+      <p class="rc-detail">25% ${yuanToWan(r.v[1])} · 50% ${yuanToWan(r.v[2])} · 75% ${yuanToWan(r.v[3])}</p>
+    </article>`;
+  }).join('');
+
+  const tbody = document.querySelector('#ruler-table tbody');
+  tbody.innerHTML = rulers.map(r => `<tr>
+    <td>${r.short}</td>
+    <td>${yuanToWan(r.v[0])}</td>
+    <td>${yuanToWan(r.v[1])}</td>
+    <td>${yuanToWan(r.v[2])}</td>
+    <td>${yuanToWan(r.v[3])}</td>
+    <td>${yuanToWan(r.v[4])}</td>
+  </tr>`).join('');
+}
+
+function updateRulers() {
+  const salary = Number(document.getElementById('salary-range').value);
+  document.getElementById('salary-display').textContent = salary.toFixed(1);
+  document.getElementById('monthly').textContent = (salary / 12).toFixed(2);
+
+  document.querySelectorAll('.ruler-card').forEach(card => {
+    const r = rulers[Number(card.dataset.ruler)];
+    const p = percentileOf(salary * 10000, r.v);
+    const marker = card.querySelector('[data-marker]');
+    const rawPos = (salary * 10000 - r.v[0]) / (r.v[4] - r.v[0]) * 100;
+    marker.style.left = `${Math.max(0, Math.min(100, rawPos))}%`;
+
+    const pill = card.querySelector('[data-pill]');
+    pill.textContent = p.label;
+    pill.classList.toggle('low', !!p.low);
+  });
+
+  const pAll = percentileOf(salary * 10000, rulers[0].v);
+  const pJob = percentileOf(salary * 10000, rulers[2].v);
+  const summary = document.getElementById('ruler-summary');
+  summary.innerHTML = `${salary.toFixed(1)} 万：在全行业 <b>${pAll.label}</b>，在计算机软件工程岗 <b>${pJob.label}</b>。`;
+
+  document.querySelectorAll('#presets .preset').forEach(btn => {
+    btn.classList.toggle('active', Number(btn.dataset.v) === salary);
+  });
+}
+
+document.getElementById('salary-range').addEventListener('input', updateRulers);
+document.querySelectorAll('#presets .preset').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.getElementById('salary-range').value = btn.dataset.v;
+    updateRulers();
+  });
+});
+
+function renderJobs() {
+  const axisMax = 400000;
+  const axisEl = document.getElementById('job-axis');
+  axisEl.innerHTML = `<span></span><div class="axis-track">${[0, .25, .5, .75, 1].map(p =>
+    `<span style="left:${p * 100}%">${(axisMax * p / 10000).toFixed(0)}</span>`
+  ).join('')}</div><span style="text-align:right;font-family:var(--mono);font-size:10px;color:var(--muted)">中位</span>`;
+
+  const sorted = [...jobs].sort((a, b) => b.v[2] - a.v[2]);
+  const chart = document.getElementById('job-chart');
+  chart.innerHTML = sorted.map(j => {
+    const left = j.v[0] / axisMax * 100;
+    const right = j.v[4] / axisMax * 100;
+    const mid = j.v[2] / axisMax * 100;
+    return `<div class="db-row" data-tip="${tipOf(j.v)}" title="${j.name}：中位 ${yuanToWan(j.v[2])} 万元/年">
+      <div class="db-label">${j.name}${j.sub ? `<small>${j.sub}</small>` : ''}</div>
+      <div class="db-track">
+        <i class="db-range" style="left:${left}%;width:${right - left}%"></i>
+        <i class="db-dot" style="left:${mid}%"></i>
+      </div>
+      <div class="db-value">${yuanToWan(j.v[2])}</div>
+    </div>`;
+  }).join('');
+
+  const tbody = document.querySelector('#job-table tbody');
+  tbody.innerHTML = [...jobs].sort((a, b) => b.v[2] - a.v[2]).map(j => `<tr>
+    <td>${j.name}</td>
+    <td>${yuanToWan(j.v[0])}</td>
+    <td>${yuanToWan(j.v[1])}</td>
+    <td>${yuanToWan(j.v[2])}</td>
+    <td>${yuanToWan(j.v[3])}</td>
+    <td>${yuanToWan(j.v[4])}</td>
+  </tr>`).join('');
+
+  const emEl = document.getElementById('emerging-grid');
+  const emMax = Math.max(...emerging.map(e => e.v));
+  emEl.innerHTML = emerging.map(e => `<div class="em-item${e.highlight ? ' highlight' : ''}">
+    <span class="name">${e.name}</span>
+    <b>${yuanToWan(e.v)}</b>
+    <div class="em-bar"><i style="--w:${(e.v / emMax * 100).toFixed(1)}%"></i></div>
+  </div>`).join('');
+}
+
+function renderEduWork() {
+  const max = 200000;
+  const el = document.getElementById('edu-bars');
+  el.innerHTML = eduWork.map(e => `<div class="bar-row">
+    <span class="bar-label">${e.name}</span>
+    <div class="bar-track"><i class="bar-fill" style="--w:${(e.v / max * 100).toFixed(1)}%;background:linear-gradient(90deg,rgba(29,107,99,.75),var(--teal))"></i></div>
+    <span class="bar-value">${yuanToWan(e.v)}</span>
+  </div>`).join('');
+}
+
+// tooltip
+const tooltip = document.getElementById('tooltip');
+document.addEventListener('mousemove', e => {
+  const target = e.target.closest('[data-tip]');
+  if (!target) {
+    tooltip.classList.remove('show');
+    return;
+  }
+  tooltip.innerHTML = target.dataset.tip;
+  tooltip.classList.add('show');
+  const pad = 14;
+  const rect = tooltip.getBoundingClientRect();
+  let x = e.clientX + pad;
+  let y = e.clientY + pad;
+  if (x + rect.width > window.innerWidth - 8) x = e.clientX - rect.width - pad;
+  if (y + rect.height > window.innerHeight - 8) y = e.clientY - rect.height - pad;
+  tooltip.style.left = `${Math.max(8, x)}px`;
+  tooltip.style.top = `${Math.max(8, y)}px`;
+});
+document.addEventListener('scroll', () => tooltip.classList.remove('show'), { passive: true });
+document.addEventListener('mouseleave', () => tooltip.classList.remove('show'));
+
+renderIndustry(2);
+buildRulers();
+updateRulers();
+renderJobs();
+renderEduWork();
+</script>
+</body>
+</html>
